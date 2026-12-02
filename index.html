@@ -162,7 +162,7 @@ const KURIR=['JNE','SPX','SPX INSTAN','J&T','J&T EXPRESS','J&T CARGO','SICEPAT',
 $('kirim').innerHTML+=KURIR.map(k=>`<option>${esc(k)}</option>`).join('');
 
 /* foto */
-function buildTiles(){$('photos').innerHTML=photos.map((p,i)=>`<label class="tile ${p?'has':''}">${p?`<img src="${p.src}">`:`<span>Foto ${i+1}<br>Ketuk untuk memotret</span>`}<i onclick="event.preventDefault();event.stopPropagation();photos[${i}]=null;buildTiles()">✕</i><input type="file" accept="image/*" capture="environment" onchange="pick(${i},this)"></label>`).join('')}
+function buildTiles(){$('photos').innerHTML=photos.map((p,i)=>`<label class="tile ${p?'has':''}" onclick="stopCam()">${p?`<img src="${p.src}">`:`<span>Foto ${i+1}<br>Ketuk untuk memotret</span>`}<i onclick="event.preventDefault();event.stopPropagation();photos[${i}]=null;buildTiles()">✕</i><input type="file" accept="image/*" capture="environment" onchange="pick(${i},this)"></label>`).join('')}
 function pick(i,el){const f=el.files[0];if(!f)return;const img=new Image();img.onload=()=>{
   const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -176,19 +176,19 @@ try{const p=JSON.parse(localStorage.getItem('pic')||'{}');if(p.nip){$('nip').val
 function resetForm(all){['inv','resi'].forEach(i=>$(i).value='');$('koli').value=1;photos=[null,null,null,null];buildTiles();tick();
   if(all){['nip','nama','kirim'].forEach(i=>$(i).value='')}}
 
-/* ===== scanner barcode (versi sensitif) =====
-   - kamera resolusi tinggi (hingga 2560x1440) + autofocus kontinu + zoom otomatis 1.5x + slider zoom
-   - ketuk layar = fokus ulang
-   - area baca diperluas di sekitar kotak, bergantian 7 mode: area kotak, seluruh layar,
-     versi kontras ditingkatkan, dan diputar 90 derajat (barcode tegak)
-   - mesin baca: BarcodeDetector bawaan (Android/Chrome) + ZXing sebagai cadangan (iPhone/Safari)
-   - barcode tanpa checksum (Code39, ITF, dll) harus terbaca 2x berturut-turut agar tidak salah baca */
+/* ===== scanner barcode (versi cepat & sensitif) =====
+   - mesin baca disiapkan sejak halaman dibuka (tidak menunggu saat scanner dibuka)
+   - kamera tetap "hangat" 25 detik setelah scan, jadi scan invoice lalu resi langsung terbuka tanpa jeda
+   - Android/Chrome: BarcodeDetector membaca langsung dari video (cepat), ditambah mode kontras & ZXing
+   - iPhone/Safari: ZXing tanpa upscale, 6 mode bergantian (area kotak diprioritaskan)
+   - tanpa jeda buatan antar proses baca */
 const SCAN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M11 9v6M15 9v6M18 9v6"/></svg>';
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-let stream=null,loop=false,target,torchOn=false,pass=0,lastVal='',lastT=0,zr=null,zh=null,det=null;
+let stream=null,idle=null,loop=false,target,torchOn=false,pass=0,lastVal='',lastT=0,zr=null,zh=null,det=null,detP=null;
 const FN=['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e','qr_code','data_matrix'];
 const STRONG=['code_128','ean_13','ean_8','upc_a','upc_e','qr_code','data_matrix'];
-const SEQ=[0,1,0,2,0,3,4];
+const SEQ_N=['v','v','v','e','v','v','x'];
+const SEQ_Z=['r','r','e','f','r','x'];
 const cvs=document.createElement('canvas'),ctx=cvs.getContext('2d',{willReadFrequently:true});
 const trk=()=>stream&&stream.getVideoTracks()[0];
 const beep=()=>{try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=1000;o.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},120)}catch(e){}};
@@ -198,29 +198,33 @@ const camErr=e=>(!window.isSecureContext||!navigator.mediaDevices)?'Kamera butuh
  e&&e.name==='NotReadableError'?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.':
  'Kamera tidak bisa dibuka. Pakai tombol Dari foto atau ketik manual.';
 function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=()=>no(new Error('zx'));document.head.appendChild(s)})}
-/* muat ZXing di latar belakang supaya scanner langsung siap */
-window.addEventListener('load',()=>setTimeout(()=>loadZX().catch(()=>{}),1200));
 
-async function getDetector(){
-  if(det!==null)return det;
-  if(!('BarcodeDetector' in window))return det=false;
-  try{const sup=await BarcodeDetector.getSupportedFormats(),f=FN.filter(x=>sup.includes(x));det=f.length?new BarcodeDetector({formats:f}):false}catch(e){det=false}
-  return det}
+function getDetector(){
+  if(detP)return detP;
+  return detP=(async()=>{
+    if(!('BarcodeDetector' in window))return det=false;
+    try{const sup=await BarcodeDetector.getSupportedFormats(),f=FN.filter(x=>sup.includes(x));det=f.length?new BarcodeDetector({formats:f}):false}catch(e){det=false}
+    return det})()}
+function zxInit(){
+  if(zr||!window.ZXing)return;
+  const F=ZXing.BarcodeFormat;zr=new ZXing.MultiFormatReader();zh=new Map();
+  zh.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  zh.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.CODE_128,F.CODE_39,F.CODE_93,F.CODABAR,F.EAN_13,F.EAN_8,F.ITF,F.UPC_A,F.UPC_E,F.QR_CODE,F.DATA_MATRIX])}
+/* siapkan mesin baca sejak halaman dibuka */
+window.addEventListener('load',()=>{getDetector();loadZX().then(zxInit).catch(()=>{})});
 
 function zxDecode(cv,glob){
   try{
-    if(!zr){const F=ZXing.BarcodeFormat;zr=new ZXing.MultiFormatReader();zh=new Map();
-      zh.set(ZXing.DecodeHintType.TRY_HARDER,true);
-      zh.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.CODE_128,F.CODE_39,F.CODE_93,F.CODABAR,F.EAN_13,F.EAN_8,F.ITF,F.UPC_A,F.UPC_E,F.QR_CODE,F.DATA_MATRIX])}
+    zxInit();if(!zr)return null;
     const s=new ZXing.HTMLCanvasElementLuminanceSource(cv),
       b=new ZXing.BinaryBitmap(glob?new ZXing.GlobalHistogramBinarizer(s):new ZXing.HybridBinarizer(s)),
       r=zr.decode(b,zh);
     return{v:r.getText(),f:String(ZXing.BarcodeFormat[r.getBarcodeFormat()]||'').toLowerCase()}
   }catch(e){return null}}
 
-/* gambar potongan video/foto ke canvas, opsional kontras otomatis & putar 90 derajat */
-function draw(src,sx,sy,sw,sh,enh,rot,mw){
-  const s=Math.min(1.5,(mw||1600)/sw),w=Math.max(1,Math.round(sw*s)),h=Math.max(1,Math.round(sh*s));
+/* gambar potongan video/foto ke canvas (tanpa upscale kecuali diminta), opsional kontras & putar 90 derajat */
+function draw(src,sx,sy,sw,sh,enh,rot,mw,up){
+  const s=Math.min(up||1,(mw||1280)/sw),w=Math.max(1,Math.round(sw*s)),h=Math.max(1,Math.round(sh*s));
   if(rot){cvs.width=h;cvs.height=w;ctx.setTransform(0,1,-1,0,h,0);ctx.drawImage(src,sx,sy,sw,sh,0,0,w,h);ctx.setTransform(1,0,0,1,0,0)}
   else{cvs.width=w;cvs.height=h;ctx.drawImage(src,sx,sy,sw,sh,0,0,w,h)}
   if(enh)enhance(cvs)}
@@ -253,19 +257,22 @@ function regions(){
 
 async function decodeVideo(){
   const v=$('vid');if(v.readyState<2||!v.videoWidth)return;
-  const R=regions(),p=SEQ[pass++%SEQ.length];
-  let r=R.roi,enh=false,rot=false,zx=false;
-  if(p===1)r=R.vis;
-  if(p===2){enh=true;zx=true}
-  if(p===3){r=R.vis;enh=true;zx=true}
-  if(p===4){r=R.vis;rot=true;enh=true;zx=true}
+  const SEQ=det?SEQ_N:SEQ_Z,p=SEQ[pass++%SEQ.length];
+  if(p==='v'){
+    let rs=[];try{rs=await det.detect(v)}catch(e){}
+    if(rs.length){const r=best(rs,{width:v.videoWidth,height:v.videoHeight});if(r)accept(r.v,r.f)}
+    return}
+  const R=regions();let r=R.roi,enh=false,rot=false,zx=false;
+  if(p==='e'){enh=true;zx=true}
+  if(p==='f')r=R.vis;
+  if(p==='x'){r=R.vis;enh=true;rot=true;zx=true}
   draw(v,r.x,r.y,r.w,r.h,enh,rot);
   const res=await readCanvas(cvs,zx);
   if(res)accept(res.v,res.f)}
 async function scanLoop(){
-  if(!loop)return;const t=performance.now();
+  if(!loop)return;
   try{await decodeVideo()}catch(e){}
-  if(loop)setTimeout(scanLoop,Math.max(10,70-(performance.now()-t)))}
+  if(loop)setTimeout(scanLoop,0)}
 function accept(val,fmt){
   val=String(val||'').trim();if(!val)return;
   const now=Date.now();
@@ -273,21 +280,23 @@ function accept(val,fmt){
   lastVal=val;lastT=now}
 
 async function openScan(id){
-  target=id;torchOn=false;pass=0;lastVal='';lastT=0;
-  $('tTorch').textContent='Senter';['tTorch'].forEach(i=>$(i).classList.remove('show'));$('zbar').classList.remove('show');
+  target=id;torchOn=false;pass=0;lastVal='';lastT=0;clearTimeout(idle);
+  $('tTorch').textContent='Senter';$('tTorch').classList.remove('show');$('zbar').classList.remove('show');
   $('sc').classList.add('on');const v=$('vid');
-  loadZX().catch(()=>{});
   try{
     if(!navigator.mediaDevices)throw 0;
-    const tries=[{width:{ideal:2560},height:{ideal:1440}},{width:{ideal:1920},height:{ideal:1080}},{}];
-    for(const t of tries){
-      try{stream=await navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:{ideal:'environment'}},t)});break}
-      catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='NotFoundError'))throw e}}
-    if(!stream)throw 0;
-    v.srcObject=stream;await v.play();tools();
-    if(!(await getDetector())){try{await loadZX()}catch(e){throw new Error('zx')}}
+    if(!(stream&&stream.active)){
+      stream=null;
+      const tries=[{width:{ideal:1920},height:{ideal:1080}},{}];
+      for(const t of tries){
+        try{stream=await navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:{ideal:'environment'}},t)});break}
+        catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='NotFoundError'))throw e}}
+      if(!stream)throw 0}
+    v.srcObject=stream;v.play().catch(()=>{});tools();
     loop=true;scanLoop();
-  }catch(e){closeScan();toast(e&&e.message==='zx'?'Scanner butuh internet untuk dimuat pertama kali. Pakai Dari foto atau ketik manual.':camErr(e),1)}
+    await getDetector();
+    if(!det&&!window.ZXing){try{await loadZX();zxInit()}catch(e){throw new Error('zx')}}
+  }catch(e){stopCam();closeScan();toast(e&&e.message==='zx'?'Scanner butuh internet untuk dimuat pertama kali. Pakai Dari foto atau ketik manual.':camErr(e),1)}
 }
 function tools(){
   const tr=trk();if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities();
@@ -314,10 +323,10 @@ $('sc').addEventListener('click',async e=>{
 async function scanFile(el){
   const f=el.files[0];el.value='';if(!f)return;toast('Membaca barcode dari foto…');
   try{
-    await loadZX().catch(()=>{});
+    await loadZX().catch(()=>{});zxInit();
     const bmp=await createImageBitmap(f),W=bmp.width,H=bmp.height;let res=null;
     const jobs=[[0,0,1600],[1,0,1600],[0,0,2600],[1,0,2600],[0,1,1600],[1,1,1600]];
-    for(const [enh,rot,mw] of jobs){draw(bmp,0,0,W,H,enh,rot,mw);res=await readCanvas(cvs,true);if(res)break}
+    for(const [enh,rot,mw] of jobs){draw(bmp,0,0,W,H,enh,rot,mw,1.5);res=await readCanvas(cvs,true);if(res)break}
     res?got(res.v):toast('Barcode tidak terbaca di foto. Coba foto lebih dekat dan terang.',1)
   }catch(e){toast('Barcode tidak terbaca di foto. Coba foto lebih dekat dan terang.',1)}}
 
@@ -326,7 +335,16 @@ function got(val){
   const t=target;$(t).value=val;beep();navigator.vibrate&&navigator.vibrate(120);closeScan();
   const d=DATA.find(r=>r[t==='inv'?'invoice':'resi']===val);
   d?toast('Terbaca: '+val+'. Sudah pernah dicatat pada '+d.tanggal+' '+d.jam+'.',1):toast('Terbaca: '+val)}
-function closeScan(){loop=false;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null;$('sc').classList.remove('on')}
+/* tutup scanner, tapi kamera dibiarkan siap 25 detik agar scan berikutnya instan */
+function closeScan(){
+  loop=false;
+  if(torchOn){const tr=trk();tr&&tr.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});torchOn=false}
+  $('sc').classList.remove('on');
+  clearTimeout(idle);idle=setTimeout(stopCam,25000)}
+function stopCam(){
+  clearTimeout(idle);loop=false;
+  stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){closeScan();stopCam()}});
 
 /* ===== input suara ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
