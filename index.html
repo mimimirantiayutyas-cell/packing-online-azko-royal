@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d71a2b">
-<title>Packing Online · Azko Royal</title>
+<title>Packing Online · Az-ko Royal Plaza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -13,10 +13,10 @@
 body{background:linear-gradient(180deg,#fff 0%,#fff4f3 55%,#ffe9e9 100%) fixed;color:var(--ink);font:16px/1.5 Manrope,sans-serif;min-height:100vh;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 h1,h2{font-family:'Cormorant Garamond',serif;font-weight:700}
 header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;padding-top:calc(10px + env(safe-area-inset-top));background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px}
-.crest{width:34px;height:34px;background:var(--red);border-radius:9px;transform:rotate(45deg);display:grid;place-items:center;margin:4px}
-.crest span{transform:rotate(-45deg);color:#fff;font:700 18px 'Cormorant Garamond',serif}
-.brand h1{font-size:24px;line-height:1;color:var(--red2)}.brand small{color:var(--mute);font-size:12px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.crest{flex:none;width:38px;height:38px;background:var(--red);border-radius:9px;transform:rotate(45deg);display:grid;place-items:center;margin:8px}
+.crest span{transform:rotate(-45deg);color:#fff;font:800 11px/1 Manrope,sans-serif;letter-spacing:.3px;white-space:nowrap}
+.brand h1{font-size:21px;line-height:1;color:var(--red2);white-space:nowrap}.brand small{color:var(--mute);font-size:12px}
 .clock{font:700 24px 'Cormorant Garamond',serif;color:var(--red);font-variant-numeric:tabular-nums}
 main{padding:16px 14px;max-width:560px;margin:auto}
 .view{display:none}.view.on{display:block}
@@ -26,6 +26,7 @@ main{padding:16px 14px;max-width:560px;margin:auto}
 label{display:block;font-size:13px;font-weight:700;color:var(--red2);margin-bottom:6px}
 input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:500 16px Manrope;color:var(--ink);background:#fffdfd;min-width:0}
 input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px #d71a2b1f}
+input.lock{background:#f6eeef;color:var(--mute);pointer-events:none;user-select:none;-webkit-user-select:none}
 .in{display:flex;gap:8px}
 .ic{flex:0 0 52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--tint);color:var(--red);display:grid;place-items:center;cursor:pointer}
 .ic.solid{background:var(--red);border-color:var(--red);color:#fff}
@@ -65,10 +66,13 @@ dl{display:grid;grid-template-columns:105px 1fr;gap:6px 10px;margin-bottom:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #sc{position:fixed;inset:0;background:#000;z-index:50;display:none}#sc.on{display:block}
 #sc video{width:100%;height:100%;object-fit:cover}
-.frame{position:absolute;left:8%;right:8%;top:32%;height:22%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 100vmax #0007}
+.frame{position:absolute;left:5%;right:5%;top:28%;height:28%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 100vmax #0007;pointer-events:none}
 .frame:after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:var(--red)}
-.hint{position:absolute;left:0;right:0;top:calc(58% + 16px);text-align:center;color:#fff;font-weight:600;padding:0 20px}
+.hint{position:absolute;left:0;right:0;top:calc(56% + 16px);text-align:center;color:#fff;font-weight:600;padding:0 20px;pointer-events:none}
 .x{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;padding:0 40px}
+.zbar{position:absolute;left:24px;right:24px;bottom:calc(98px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;background:#000a;border-radius:999px;padding:8px 16px;color:#fff;font:700 14px Manrope}
+.zbar.show{display:flex}
+.zbar input{flex:1;height:28px;padding:0;border:0;background:none;box-shadow:none;accent-color:var(--red)}
 .toast{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:13px 18px;border-radius:14px;z-index:60;transform:translateY(200px);transition:.3s;text-align:center;font-weight:600}
 .toast.on{transform:none}.toast.err{background:var(--red2)}
 .busy{position:fixed;inset:0;background:#fffffff0;display:none;place-items:center;z-index:40;text-align:center;color:var(--red2);font-weight:700}.busy.on{display:grid}
@@ -85,13 +89,12 @@ select.fld:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px #d71a
 </head>
 <body>
 <header>
-  <div class="brand"><div class="crest"><span>A</span></div><div><h1>Azko Royal</h1><small>Packing Online</small></div></div>
+  <div class="brand"><div class="crest"><span>AZ-KO</span></div><div><h1>Az-ko Royal Plaza</h1><small>Packing Online</small></div></div>
   <div class="clock" id="clk">--:--:--</div>
 </header>
 <main>
 <section class="view on" id="input"><div class="card">
-  <div class="head"><h2>Catat paket selesai packing</h2><p>Scan barcode atau bicara untuk mengisi, lampirkan foto (minimal 1), lalu simpan.</p></div>
-  <div class="row"><div class="f"><label for="tgl">Tanggal</label><input type="date" id="tgl"></div><div class="f"><label for="jam">Jam</label><input type="time" id="jam" step="1"></div></div>
+  <div class="row"><div class="f"><label for="tgl">Tanggal</label><input type="date" id="tgl" class="lock" readonly tabindex="-1" aria-readonly="true"></div><div class="f"><label for="jam">Jam</label><input type="time" id="jam" step="1" class="lock" readonly tabindex="-1" aria-readonly="true"></div></div>
   <div class="f"><label for="nip">NIP</label><div class="in"><input id="nip" inputmode="numeric" autocomplete="off" placeholder="Nomor induk pegawai"><button type="button" class="ic" data-mic="nip" aria-label="Isi NIP dengan suara"></button></div></div>
   <div class="f"><label for="nama">Nama PIC</label><div class="in"><input id="nama" autocomplete="off" placeholder="Terisi otomatis dari NIP"><button type="button" class="ic" data-mic="nama" aria-label="Isi nama dengan suara"></button></div></div>
   <div class="f"><label for="inv">No Invoice</label><div class="in"><input id="inv" autocomplete="off" autocapitalize="characters" placeholder="Contoh: INV337346055"><button type="button" class="ic" data-mic="inv" aria-label="Isi invoice dengan suara"></button><button type="button" class="ic solid" data-scan="inv" aria-label="Scan barcode invoice"></button></div></div>
@@ -120,7 +123,17 @@ select.fld:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px #d71a
 
 <nav><button class="on" data-v="input">Input Data</button><button data-v="mon">Monitoring</button></nav>
 <div class="modal" id="md" onclick="if(event.target===this)closeM()"><div class="box" id="bx"></div></div>
-<div id="sc"><video id="vid" playsinline muted></video><div class="frame"></div><div class="tools"><button class="tb" id="tTorch" onclick="torch()">Senter</button><button class="tb" id="tZoom" onclick="zoom()">Zoom 1x</button><label class="tb show">Dari foto<input type="file" accept="image/*" hidden onchange="scanFile(this)"></label></div><div class="hint">Arahkan barcode ke dalam kotak, jarak sekitar 15-25 cm, pastikan terang.</div><button class="btn ghost x" style="background:#fff" onclick="closeScan()">Batal</button></div>
+<div id="sc">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="frame"></div>
+  <div class="tools">
+    <button class="tb" id="tTorch" onclick="torch()">Senter</button>
+    <label class="tb show">Dari foto<input type="file" accept="image/*" hidden onchange="scanFile(this)"></label>
+  </div>
+  <div class="hint">Arahkan barcode ke dalam kotak. Ketuk layar untuk fokus ulang. Jarak 15-25 cm, pastikan terang.</div>
+  <div class="zbar" id="zbar"><span>Zoom</span><input type="range" id="zr" min="1" max="3" step="0.1" value="1" oninput="setZoom(this.value)"><span id="zv" style="min-width:34px;text-align:right">1x</span></div>
+  <button class="btn ghost x" style="background:#fff" onclick="closeScan()">Batal</button>
+</div>
 <div class="busy" id="busy"><div><div class="spin"></div><div id="busyT">Menyimpan data & mengunggah foto…</div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -131,13 +144,12 @@ const API='https://script.google.com/macros/s/AKfycbw_3BXkPboAReD5Hva0S2scz-cuZU
 async function api(action,data){
   const r=data===undefined?await fetch(API+'?action='+action):await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},data))});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Terjadi kesalahan');return j.data}
-let DATA=[],lim=30,photos=[null,null,null,null],touched=false;
+let DATA=[],lim=30,photos=[null,null,null,null];
 
 const wib=()=>{const s=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jakarta'});return{d:s.slice(0,10),t:s.slice(11,19)}};
 const dmy=iso=>iso?iso.split('-').reverse().join('/'):'';
-function tick(){const n=wib();$('clk').textContent=n.t.slice(0,5);if(!touched){$('tgl').value=n.d;$('jam').value=n.t}}
+function tick(){const n=wib();$('clk').textContent=n.t.slice(0,5);$('tgl').value=n.d;$('jam').value=n.t}
 setInterval(tick,1000);tick();
-['tgl','jam'].forEach(i=>$(i).addEventListener('input',()=>touched=true));
 function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t.h);t.h=setTimeout(()=>t.className='toast',3200)}
 
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -161,13 +173,24 @@ function stp(n){const k=$('koli');k.value=Math.max(1,(+k.value||1)+n)}
 
 $('nip').addEventListener('change',()=>{const r=DATA.find(x=>x.nip===$('nip').value.trim());if(r&&!$('nama').value)$('nama').value=r.nama});
 try{const p=JSON.parse(localStorage.getItem('pic')||'{}');if(p.nip){$('nip').value=p.nip;$('nama').value=p.nama}}catch(e){}
-function resetForm(all){['inv','resi'].forEach(i=>$(i).value='');$('koli').value=1;photos=[null,null,null,null];buildTiles();touched=false;tick();
+function resetForm(all){['inv','resi'].forEach(i=>$(i).value='');$('koli').value=1;photos=[null,null,null,null];buildTiles();tick();
   if(all){['nip','nama','kirim'].forEach(i=>$(i).value='')}}
 
-/* ===== scanner barcode ===== */
+/* ===== scanner barcode (versi sensitif) =====
+   - kamera resolusi tinggi (hingga 2560x1440) + autofocus kontinu + zoom otomatis 1.5x + slider zoom
+   - ketuk layar = fokus ulang
+   - area baca diperluas di sekitar kotak, bergantian 7 mode: area kotak, seluruh layar,
+     versi kontras ditingkatkan, dan diputar 90 derajat (barcode tegak)
+   - mesin baca: BarcodeDetector bawaan (Android/Chrome) + ZXing sebagai cadangan (iPhone/Safari)
+   - barcode tanpa checksum (Code39, ITF, dll) harus terbaca 2x berturut-turut agar tidak salah baca */
 const SCAN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M11 9v6M15 9v6M18 9v6"/></svg>';
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-let stream,timer,zx,target,torchOn=false,zi=0;
+let stream=null,loop=false,target,torchOn=false,pass=0,lastVal='',lastT=0,zr=null,zh=null,det=null;
+const FN=['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e','qr_code','data_matrix'];
+const STRONG=['code_128','ean_13','ean_8','upc_a','upc_e','qr_code','data_matrix'];
+const SEQ=[0,1,0,2,0,3,4];
+const cvs=document.createElement('canvas'),ctx=cvs.getContext('2d',{willReadFrequently:true});
+const trk=()=>stream&&stream.getVideoTracks()[0];
 const beep=()=>{try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=1000;o.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},120)}catch(e){}};
 const camErr=e=>(!window.isSecureContext||!navigator.mediaDevices)?'Kamera butuh koneksi aman (https). Buka web lewat link github.io.':
  e&&e.name==='NotAllowedError'?'Izin kamera ditolak. Ketuk ikon gembok di kolom alamat, pilih Izin, ubah Kamera ke Izinkan, lalu muat ulang halaman.':
@@ -175,40 +198,135 @@ const camErr=e=>(!window.isSecureContext||!navigator.mediaDevices)?'Kamera butuh
  e&&e.name==='NotReadableError'?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.':
  'Kamera tidak bisa dibuka. Pakai tombol Dari foto atau ketik manual.';
 function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=()=>no(new Error('zx'));document.head.appendChild(s)})}
+/* muat ZXing di latar belakang supaya scanner langsung siap */
+window.addEventListener('load',()=>setTimeout(()=>loadZX().catch(()=>{}),1200));
+
+async function getDetector(){
+  if(det!==null)return det;
+  if(!('BarcodeDetector' in window))return det=false;
+  try{const sup=await BarcodeDetector.getSupportedFormats(),f=FN.filter(x=>sup.includes(x));det=f.length?new BarcodeDetector({formats:f}):false}catch(e){det=false}
+  return det}
+
+function zxDecode(cv,glob){
+  try{
+    if(!zr){const F=ZXing.BarcodeFormat;zr=new ZXing.MultiFormatReader();zh=new Map();
+      zh.set(ZXing.DecodeHintType.TRY_HARDER,true);
+      zh.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.CODE_128,F.CODE_39,F.CODE_93,F.CODABAR,F.EAN_13,F.EAN_8,F.ITF,F.UPC_A,F.UPC_E,F.QR_CODE,F.DATA_MATRIX])}
+    const s=new ZXing.HTMLCanvasElementLuminanceSource(cv),
+      b=new ZXing.BinaryBitmap(glob?new ZXing.GlobalHistogramBinarizer(s):new ZXing.HybridBinarizer(s)),
+      r=zr.decode(b,zh);
+    return{v:r.getText(),f:String(ZXing.BarcodeFormat[r.getBarcodeFormat()]||'').toLowerCase()}
+  }catch(e){return null}}
+
+/* gambar potongan video/foto ke canvas, opsional kontras otomatis & putar 90 derajat */
+function draw(src,sx,sy,sw,sh,enh,rot,mw){
+  const s=Math.min(1.5,(mw||1600)/sw),w=Math.max(1,Math.round(sw*s)),h=Math.max(1,Math.round(sh*s));
+  if(rot){cvs.width=h;cvs.height=w;ctx.setTransform(0,1,-1,0,h,0);ctx.drawImage(src,sx,sy,sw,sh,0,0,w,h);ctx.setTransform(1,0,0,1,0,0)}
+  else{cvs.width=w;cvs.height=h;ctx.drawImage(src,sx,sy,sw,sh,0,0,w,h)}
+  if(enh)enhance(cvs)}
+function enhance(cv){
+  const c=cv.getContext('2d'),im=c.getImageData(0,0,cv.width,cv.height),d=im.data,h=new Uint32Array(256),n=cv.width*cv.height;
+  for(let i=0;i<d.length;i+=4){const g=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;d[i]=d[i+1]=d[i+2]=g;h[g]++}
+  let lo=0,hi=255,a=0;while(lo<255&&(a+=h[lo])<n*.02)lo++;a=0;while(hi>0&&(a+=h[hi])<n*.02)hi--;
+  if(hi-lo>=20){const k=255/(hi-lo);for(let i=0;i<d.length;i+=4){let g=(d[i]-lo)*k;g=g<0?0:g>255?255:g;d[i]=d[i+1]=d[i+2]=g}}
+  c.putImageData(im,0,0)}
+
+function best(r,cv){
+  if(!r||!r.length)return null;let b=r[0],bd=1e12;
+  r.forEach(x=>{const bb=x.boundingBox;if(!bb)return;const d=Math.abs(bb.x+bb.width/2-cv.width/2)+Math.abs(bb.y+bb.height/2-cv.height/2);if(d<bd){bd=d;b=x}});
+  return{v:b.rawValue,f:b.format}}
+async function readCanvas(cv,zx){
+  const d=await getDetector();
+  if(d){try{const r=best(await d.detect(cv),cv);if(r)return r}catch(e){}}
+  if((!d||zx)&&window.ZXing)return zxDecode(cv,false)||zxDecode(cv,true);
+  return null}
+
+/* hitung area kotak & area layar yang terlihat dalam piksel video */
+function regions(){
+  const v=$('vid'),vw=v.videoWidth,vh=v.videoHeight,r=v.getBoundingClientRect(),sc=Math.max(r.width/vw,r.height/vh),
+    visW=Math.min(vw,r.width/sc),visH=Math.min(vh,r.height/sc),ox=(vw-visW)/2,oy=(vh-visH)/2,
+    fr=document.querySelector('.frame').getBoundingClientRect();
+  let w=fr.width/sc,h=fr.height/sc,x=(fr.left-r.left)/sc+ox,y=(fr.top-r.top)/sc+oy;
+  const px=w*.1,py=h*.35;x-=px;y-=py;w+=px*2;h+=py*2;
+  if(x<0){w+=x;x=0}if(y<0){h+=y;y=0}if(x+w>vw)w=vw-x;if(y+h>vh)h=vh-y;
+  return{roi:{x,y,w,h},vis:{x:ox,y:oy,w:visW,h:visH}}}
+
+async function decodeVideo(){
+  const v=$('vid');if(v.readyState<2||!v.videoWidth)return;
+  const R=regions(),p=SEQ[pass++%SEQ.length];
+  let r=R.roi,enh=false,rot=false,zx=false;
+  if(p===1)r=R.vis;
+  if(p===2){enh=true;zx=true}
+  if(p===3){r=R.vis;enh=true;zx=true}
+  if(p===4){r=R.vis;rot=true;enh=true;zx=true}
+  draw(v,r.x,r.y,r.w,r.h,enh,rot);
+  const res=await readCanvas(cvs,zx);
+  if(res)accept(res.v,res.f)}
+async function scanLoop(){
+  if(!loop)return;const t=performance.now();
+  try{await decodeVideo()}catch(e){}
+  if(loop)setTimeout(scanLoop,Math.max(10,70-(performance.now()-t)))}
+function accept(val,fmt){
+  val=String(val||'').trim();if(!val)return;
+  const now=Date.now();
+  if(STRONG.includes(fmt)||(val===lastVal&&now-lastT<2000)){got(val);return}
+  lastVal=val;lastT=now}
+
 async function openScan(id){
-  target=id;torchOn=false;zi=0;$('tTorch').textContent='Senter';$('tZoom').textContent='Zoom 1x';
-  ['tTorch','tZoom'].forEach(i=>$(i).classList.remove('show'));$('sc').classList.add('on');const v=$('vid');
+  target=id;torchOn=false;pass=0;lastVal='';lastT=0;
+  $('tTorch').textContent='Senter';['tTorch'].forEach(i=>$(i).classList.remove('show'));$('zbar').classList.remove('show');
+  $('sc').classList.add('on');const v=$('vid');
+  loadZX().catch(()=>{});
   try{
     if(!navigator.mediaDevices)throw 0;
-    if('BarcodeDetector' in window){
-      const det=new BarcodeDetector();
-      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
-      v.srcObject=stream;await v.play();tools();
-      timer=setInterval(async()=>{try{const r=await det.detect(v);if(r.length)got(r[0].rawValue)}catch(e){}},200);
-    }else{
-      await loadZX();const hn=new Map();hn.set(ZXing.DecodeHintType.TRY_HARDER,true);
-      zx=new ZXing.BrowserMultiFormatReader(hn);
-      zx.decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}},'vid',r=>{if(r)got(r.getText())});
-      setTimeout(()=>{stream=v.srcObject;tools()},900);
-    }
+    const tries=[{width:{ideal:2560},height:{ideal:1440}},{width:{ideal:1920},height:{ideal:1080}},{}];
+    for(const t of tries){
+      try{stream=await navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:{ideal:'environment'}},t)});break}
+      catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='NotFoundError'))throw e}}
+    if(!stream)throw 0;
+    v.srcObject=stream;await v.play();tools();
+    if(!(await getDetector())){try{await loadZX()}catch(e){throw new Error('zx')}}
+    loop=true;scanLoop();
   }catch(e){closeScan();toast(e&&e.message==='zx'?'Scanner butuh internet untuk dimuat pertama kali. Pakai Dari foto atau ketik manual.':camErr(e),1)}
 }
-function tools(){const tr=stream&&stream.getVideoTracks()[0];if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities();
-  try{tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
-  if(c.torch)$('tTorch').classList.add('show');if(c.zoom&&c.zoom.max>1)$('tZoom').classList.add('show')}
-async function torch(){torchOn=!torchOn;try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]});$('tTorch').textContent=torchOn?'Senter mati':'Senter'}catch(e){torchOn=false}}
-async function zoom(){const tr=stream.getVideoTracks()[0],c=tr.getCapabilities().zoom,L=[1,2,3].filter(x=>x>=c.min&&x<=c.max);if(!L.length)return;zi=(zi+1)%L.length;
-  try{await tr.applyConstraints({advanced:[{zoom:L[zi]}]});$('tZoom').textContent='Zoom '+L[zi]+'x'}catch(e){}}
-async function scanFile(el){const f=el.files[0];el.value='';if(!f)return;
-  try{let val;
-    if('BarcodeDetector' in window){const r=await new BarcodeDetector().detect(await createImageBitmap(f));val=r[0]&&r[0].rawValue}
-    else{await loadZX();const u=URL.createObjectURL(f);try{val=(await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(u)).getText()}finally{URL.revokeObjectURL(u)}}
-    val?got(val):toast('Barcode tidak terbaca di foto. Coba foto lebih dekat dan terang.',1)
+function tools(){
+  const tr=trk();if(!tr||!tr.getCapabilities)return;const c=tr.getCapabilities();
+  try{tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(e){}
+  if(c.torch)$('tTorch').classList.add('show');
+  if(c.zoom&&c.zoom.max>c.zoom.min){
+    const z=$('zr');z.min=c.zoom.min;z.max=Math.min(c.zoom.max,5);z.step=c.zoom.step||0.1;
+    const def=Math.min(Math.max(1.5,c.zoom.min),+z.max);z.value=def;setZoom(def);$('zbar').classList.add('show')}}
+async function setZoom(z){const tr=trk();if(!tr)return;try{await tr.applyConstraints({advanced:[{zoom:+z}]});$('zv').textContent=(+z).toFixed(1)+'x'}catch(e){}}
+async function torch(){torchOn=!torchOn;try{await trk().applyConstraints({advanced:[{torch:torchOn}]});$('tTorch').textContent=torchOn?'Senter mati':'Senter'}catch(e){torchOn=false}}
+/* ketuk layar = fokus ulang */
+$('sc').addEventListener('click',async e=>{
+  if(e.target.closest('button,label,input'))return;
+  const tr=trk();if(!tr||!tr.getCapabilities)return;
+  const m=tr.getCapabilities().focusMode||[],back=()=>tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  try{
+    if(m.includes('single-shot')){await tr.applyConstraints({advanced:[{focusMode:'single-shot'}]});setTimeout(back,1500)}
+    else if(m.includes('continuous')){await tr.applyConstraints({advanced:[{focusMode:'manual'}]});setTimeout(back,200)}
+    else return;
+    toast('Fokus ulang…')
+  }catch(e){}});
+
+/* baca barcode dari foto (banyak percobaan: normal, kontras, resolusi besar, diputar) */
+async function scanFile(el){
+  const f=el.files[0];el.value='';if(!f)return;toast('Membaca barcode dari foto…');
+  try{
+    await loadZX().catch(()=>{});
+    const bmp=await createImageBitmap(f),W=bmp.width,H=bmp.height;let res=null;
+    const jobs=[[0,0,1600],[1,0,1600],[0,0,2600],[1,0,2600],[0,1,1600],[1,1,1600]];
+    for(const [enh,rot,mw] of jobs){draw(bmp,0,0,W,H,enh,rot,mw);res=await readCanvas(cvs,true);if(res)break}
+    res?got(res.v):toast('Barcode tidak terbaca di foto. Coba foto lebih dekat dan terang.',1)
   }catch(e){toast('Barcode tidak terbaca di foto. Coba foto lebih dekat dan terang.',1)}}
-function got(val){if(!$('sc').classList.contains('on'))return;val=String(val).trim();if(!val)return;const t=target;$(t).value=val;beep();navigator.vibrate&&navigator.vibrate(120);closeScan();
+
+function got(val){
+  if(!$('sc').classList.contains('on'))return;val=String(val).trim();if(!val)return;
+  const t=target;$(t).value=val;beep();navigator.vibrate&&navigator.vibrate(120);closeScan();
   const d=DATA.find(r=>r[t==='inv'?'invoice':'resi']===val);
   d?toast('Terbaca: '+val+'. Sudah pernah dicatat pada '+d.tanggal+' '+d.jam+'.',1):toast('Terbaca: '+val)}
-function closeScan(){clearInterval(timer);stream&&stream.getTracks().forEach(t=>t.stop());stream=null;if(zx){try{zx.reset()}catch(e){}zx=null}$('vid').srcObject=null;$('sc').classList.remove('on')}
+function closeScan(){loop=false;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null;$('sc').classList.remove('on')}
 
 /* ===== input suara ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
@@ -234,7 +352,7 @@ if(!SR)$('vhint').style.display='block';
 /* simpan */
 function save(){
   const v=i=>$(i).value.trim(),n=wib();
-  const d={tanggal:dmy(v('tgl')||n.d),jam:v('jam')||n.t,nip:v('nip'),nama:v('nama'),invoice:v('inv'),resi:v('resi'),pengiriman:v('kirim'),koli:+v('koli'),photos:photos.filter(Boolean).map(p=>p.b64)};
+  const d={tanggal:dmy(n.d),jam:n.t,nip:v('nip'),nama:v('nama'),invoice:v('inv'),resi:v('resi'),pengiriman:v('kirim'),koli:+v('koli'),photos:photos.filter(Boolean).map(p=>p.b64)};
   const need={nip:'NIP',nama:'Nama PIC',invoice:'No Invoice',resi:'No Resi',pengiriman:'Pengiriman'};
   for(const k in need)if(!d[k])return toast('Isi '+need[k]+' dulu.',1);
   if(!(d.koli>=1))return toast('Jumlah koli minimal 1.',1);
