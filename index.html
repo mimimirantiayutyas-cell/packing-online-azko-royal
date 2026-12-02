@@ -117,7 +117,7 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin-bottom:18px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* GANTI dengan URL Web App (berakhiran /exec) dari Apps Script */
-const API='GANTI_DENGAN_URL_EXEC_ANDA';
+const API='https://script.google.com/macros/s/AKfycbw_3BXkPboAReD5Hva0S2scz-cuZUxM1PPQ4uaUmNJLM-6W0qNiI55qb0-3rj52biHT/exec';
 async function api(action,data){
   const r=data===undefined?await fetch(API+'?action='+action):await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},data))});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Terjadi kesalahan');return j.data}
