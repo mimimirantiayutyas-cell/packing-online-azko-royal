@@ -8,26 +8,35 @@
 <meta name="supported-color-schemes" content="light">
 <title>Packing Online · Az-ko Royal Plaza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light only;--red:#d71a2b;--red2:#a80f20;--red3:#7d0a17;--tint:#fff1f1;--line:#f3d9dc;--ink:#2b1316;--mute:#94707a;--gold:#c9a24b;--ok:#1f8f5a}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:#fff6f5;color-scheme:light only}
 body{background:radial-gradient(900px 520px at 8% -6%,#ffdede 0%,transparent 62%),radial-gradient(760px 520px at 100% 18%,#ffe9e8 0%,transparent 62%),radial-gradient(900px 640px at 0% 100%,#ffdfe3 0%,transparent 62%),linear-gradient(180deg,#fffdfc 0%,#fff4f3 58%,#ffeaeb 100%) fixed;color:var(--ink);font:16px/1.5 Manrope,sans-serif;min-height:100vh;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 h1,h2{font-family:'Cormorant Garamond',serif;font-weight:700}
-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;padding-top:calc(8px + env(safe-area-inset-top));background:linear-gradient(180deg,#fffffff5,#fff8f7ee);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 28px -10px rgba(215,26,43,.22)}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));background:linear-gradient(180deg,#fffffff5,#fff8f7ee);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 28px -10px rgba(215,26,43,.22)}
 header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent);opacity:.75}
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
-.crest{flex:none;width:38px;height:38px;background:linear-gradient(145deg,#ff5461,var(--red) 45%,var(--red3));border-radius:10px;transform:rotate(45deg);display:grid;place-items:center;margin:9px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 7px rgba(0,0,0,.28),0 10px 18px rgba(168,15,32,.38),0 0 0 2px #fff,0 0 0 3.5px var(--gold)}
-.crest span{transform:rotate(-45deg);color:#fff;font:800 11px/1 Manrope,sans-serif;letter-spacing:.3px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.brand h1{font-size:22px;line-height:1;white-space:nowrap;background:linear-gradient(135deg,var(--red),var(--red3));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-.brand small{color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
-.clock{font:700 26px 'Cormorant Garamond',serif;color:var(--red);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #fff,0 4px 8px rgba(215,26,43,.25)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+/* logo azko 3D: berayun pelan + kilau berjalan */
+.logo{flex:none;position:relative;width:54px;height:54px;margin:3px 2px 6px 3px;border-radius:15px;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--gold),0 4px 0 var(--red3),0 14px 22px rgba(125,10,23,.45);animation:logo3d 7s ease-in-out infinite}
+.logo img{display:block;width:100%;height:100%;object-fit:cover}
+.logo:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-130%);animation:shine 4.5s ease-in-out infinite}
+@keyframes logo3d{0%,100%{transform:perspective(500px) rotateY(-16deg) rotateX(4deg)}50%{transform:perspective(500px) rotateY(16deg) rotateX(-4deg)}}
+@keyframes shine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.ttl{min-width:0}
+/* teks 3D: gradien merah + kilau emas berjalan + tebal bertingkat */
+.brand h1{font:800 clamp(18px,5.4vw,24px)/1.15 'Playfair Display',Georgia,serif;white-space:nowrap;background:linear-gradient(105deg,#8f0c1c 0%,#d71a2b 28%,#ff5a66 42%,#fff0b8 50%,#ff5a66 58%,#d71a2b 72%,#8f0c1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #7d0a17) drop-shadow(0 2px 0 #7d0a17) drop-shadow(0 3px 0 #66081a) drop-shadow(0 4px 0 #66081a) drop-shadow(0 8px 5px rgba(125,10,23,.35));transform-origin:left center;animation:shimmer 5s ease-in-out infinite,sway 7s ease-in-out infinite}
+.brand small{display:block;margin-top:6px;font:800 11.5px/1 Manrope,sans-serif;letter-spacing:.3em;text-transform:uppercase;background:linear-gradient(105deg,#7a5a12 0%,#b88a2a 30%,#fff0a8 50%,#b88a2a 70%,#7a5a12 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #5c420a) drop-shadow(0 3px 2px rgba(92,66,10,.35));animation:shimmer 5s ease-in-out .5s infinite}
+@keyframes shimmer{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@keyframes sway{0%,100%{transform:perspective(700px) rotateY(-5deg)}50%{transform:perspective(700px) rotateY(5deg)}}
+.clock{flex:none;font:700 24px 'Cormorant Garamond',serif;color:var(--red);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #fff,0 4px 8px rgba(215,26,43,.25)}
 main{padding:18px 14px;max-width:560px;margin:auto}
 .view{display:none}.view.on{display:block}
 .card{background:linear-gradient(180deg,#fff,#fffafa);border-radius:28px;padding:22px 16px;box-shadow:0 1px 0 #fff inset,0 0 0 1px var(--line),0 2px 4px rgba(168,15,32,.05),0 22px 44px -10px rgba(215,26,43,.2),0 50px 90px -30px rgba(168,15,32,.22)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f{margin-bottom:15px}
 label{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--red2);margin-bottom:7px}
+label .opt{text-transform:none;letter-spacing:0;font-weight:600;color:var(--mute)}
 input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:15px;padding:0 14px;font:600 16px Manrope;color:var(--ink);background:linear-gradient(180deg,#fff4f4,#fffdfd);box-shadow:inset 0 2px 5px rgba(168,15,32,.09),0 1px 0 #fff;min-width:0;color-scheme:light}
 input::placeholder{color:#c3a3a9;font-weight:500}
 input:focus{outline:none;border-color:var(--red);box-shadow:inset 0 2px 5px rgba(168,15,32,.06),0 0 0 4px rgba(215,26,43,.14)}
@@ -41,13 +50,16 @@ input.lock{background:linear-gradient(180deg,#f7ecec,#fbf4f4);color:var(--mute);
 @keyframes p{50%{box-shadow:0 0 0 9px rgba(215,26,43,.22)}}
 .step{display:flex;gap:8px}.step button{font-size:26px;font-weight:700}.step input{text-align:center;font-weight:800;font-size:20px}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{position:relative;aspect-ratio:4/3;border:1.5px dashed #e8aab1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--mute);background:linear-gradient(180deg,#fff8f8,#ffeaea);overflow:hidden;font-size:13px;font-weight:700;box-shadow:inset 0 2px 7px rgba(168,15,32,.07)}
+.tile{position:relative;aspect-ratio:4/3;margin:0;border:1.5px dashed #e8aab1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--mute);background:linear-gradient(180deg,#fff8f8,#ffeaea);overflow:hidden;font-size:13px;font-weight:700;box-shadow:inset 0 2px 7px rgba(168,15,32,.07);text-transform:none;letter-spacing:0}
+label.tile{cursor:pointer}
 .tile input{display:none}.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ff4d5a,var(--red) 50%,var(--red2));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.15),0 4px 0 var(--red3),0 12px 20px rgba(215,26,43,.38);transition:transform .08s,box-shadow .08s}
+.cam svg{width:30px;height:30px}
+label.tile:active .cam{transform:translateY(3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.15),0 1px 0 var(--red3),0 4px 8px rgba(215,26,43,.3)}
+.tile b{font-size:14px;font-weight:800;color:var(--red2);line-height:1.1}
+.tile small{font-size:11.5px;font-weight:600;color:var(--mute);margin-top:-4px}
 .tile i{position:absolute;top:7px;right:7px;z-index:2;background:rgba(43,19,22,.65);color:#fff;border-radius:50%;width:28px;height:28px;font-style:normal;display:none;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.3)}
 .tile.has i{display:grid}.tile.has{border-style:solid;border-color:#fff;box-shadow:0 0 0 1.5px var(--red),0 14px 24px -6px rgba(215,26,43,.4)}
-.pk{display:flex;gap:6px;width:100%;padding:0 8px}
-.pb{flex:1;height:40px;margin:0;border-radius:13px;background:linear-gradient(180deg,#fff,#ffeff0);border:1.5px solid #fff;color:var(--red2);display:grid;place-items:center;font:800 12.5px Manrope;letter-spacing:.02em;text-transform:none;cursor:pointer;box-shadow:0 0 0 1px var(--line),0 3px 0 #efc9ce,0 7px 12px rgba(215,26,43,.12)}
-.pb:active{transform:translateY(2px);box-shadow:0 0 0 1px var(--line),0 1px 0 #efc9ce}
 .btn{display:block;width:100%;height:56px;border:0;border-radius:18px;background:linear-gradient(180deg,#ff4d5a 0%,var(--red) 48%,var(--red2) 100%);color:#fff;font:800 16px Manrope;letter-spacing:.05em;text-shadow:0 1px 1px rgba(0,0,0,.3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.16),0 5px 0 var(--red3),0 16px 28px rgba(215,26,43,.4);margin-bottom:6px;transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translateY(4px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.16),0 1px 0 var(--red3),0 5px 10px rgba(215,26,43,.3)}
 .btn:disabled{opacity:.55}
@@ -106,8 +118,8 @@ select.fld:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(
 </head>
 <body>
 <header>
-  <div class="brand"><div class="crest"><span>AZ-KO</span></div><div><h1>Az-ko Royal Plaza</h1><small>Packing Online</small></div></div>
-  <div class="clock" id="clk">--:--:--</div>
+  <div class="brand"><div class="logo"><img id="logoImg" src="data:image/jpeg;base64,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" alt="az•ko"></div><div class="ttl"><h1>Az-ko Royal Plaza</h1><small>Packing Online</small></div></div>
+  <div class="clock" id="clk">--:--</div>
 </header>
 <main>
 <div class="qb" id="qb" onclick="pump(true)"></div>
@@ -115,13 +127,14 @@ select.fld:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(
   <div class="row"><div class="f"><label for="tgl">Tanggal</label><input type="date" id="tgl" class="lock" readonly tabindex="-1" aria-readonly="true"></div><div class="f"><label for="jam">Jam</label><input type="time" id="jam" step="1" class="lock" readonly tabindex="-1" aria-readonly="true"></div></div>
   <div class="f"><label for="nip">NIP</label><div class="in"><input id="nip" inputmode="numeric" autocomplete="off" placeholder="Nomor induk pegawai"><button type="button" class="ic" data-mic="nip" aria-label="Isi NIP dengan suara"></button></div></div>
   <div class="f"><label for="nama">Nama PIC</label><div class="in"><input id="nama" autocomplete="off" placeholder="Terisi otomatis dari NIP"><button type="button" class="ic" data-mic="nama" aria-label="Isi nama dengan suara"></button></div></div>
-  <div class="f"><label for="inv">No Invoice</label><div class="in"><input id="inv" autocomplete="off" autocapitalize="characters" placeholder="Contoh: INV337346055"><button type="button" class="ic" data-mic="inv" aria-label="Isi invoice dengan suara"></button><button type="button" class="ic solid" data-scan="inv" aria-label="Scan barcode invoice"></button></div></div>
+  <div class="f"><label for="inv">No Invoice <span class="opt">(opsional)</span></label><div class="in"><input id="inv" autocomplete="off" autocapitalize="characters" placeholder="Boleh dikosongkan"><button type="button" class="ic" data-mic="inv" aria-label="Isi invoice dengan suara"></button><button type="button" class="ic solid" data-scan="inv" aria-label="Scan barcode invoice"></button></div></div>
   <div class="f"><label for="resi">No Resi</label><div class="in"><input id="resi" autocomplete="off" autocapitalize="characters" placeholder="Scan barcode resi"><button type="button" class="ic" data-mic="resi" aria-label="Isi resi dengan suara"></button><button type="button" class="ic solid" data-scan="resi" aria-label="Scan barcode resi"></button></div></div>
   <div class="f"><label for="kirim">Pengiriman</label><div class="in"><div class="sel"><select id="kirim" class="fld"><option value="">-- Pilih --</option></select></div><button type="button" class="ic" data-mic="kirim" aria-label="Pilih ekspedisi dengan suara"></button></div></div>
   <div class="f"><label for="koli">Jumlah Koli</label><div class="step"><button type="button" onclick="stp(-1)">−</button><input id="koli" type="number" min="1" value="1" inputmode="numeric"><button type="button" onclick="stp(1)">+</button></div></div>
   <div class="f"><label>Foto packing</label><div class="photos" id="photos"></div></div>
   <button class="btn" id="save" onclick="save()">Simpan data</button>
   <button class="link" onclick="resetForm(true)">Kosongkan semua isian</button>
+  <p class="note">Semua isian wajib diisi, kecuali No Invoice.</p>
   <p class="note" id="vhint" style="display:none">Di iPhone/Safari: ketuk ikon mikrofon di keyboard untuk mengisi dengan suara.</p>
 </div></section>
 
@@ -164,6 +177,9 @@ async function api(action,data){
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Terjadi kesalahan');return j.data}
 let DATA=[],lim=30,photos=[null,null,null,null];
 
+/* ikon web (favicon) memakai logo azko */
+document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="'+$('logoImg').src+'"><link rel="apple-touch-icon" href="'+$('logoImg').src+'">');
+
 const wib=()=>{const s=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jakarta'});return{d:s.slice(0,10),t:s.slice(11,19)}};
 const dmy=iso=>iso?iso.split('-').reverse().join('/'):'';
 function tick(){const n=wib();$('clk').textContent=n.t.slice(0,5);$('tgl').value=n.d;$('jam').value=n.t}
@@ -179,16 +195,17 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 const KURIR=['JNE','SPX','SPX INSTAN','J&T','J&T EXPRESS','J&T CARGO','SICEPAT','ANTERAJA','GOSEND','GRAB','BLUEBIRD'];
 $('kirim').innerHTML+=KURIR.map(k=>`<option>${esc(k)}</option>`).join('');
 
-/* foto */
+/* foto: satu tombol kamera per kotak. Ketuk = muncul pilihan bawaan HP (Kamera / Album / Foto).
+   Dari Album boleh pilih beberapa sekaligus, otomatis mengisi kotak kosong berikutnya (maks 4) */
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 function buildTiles(){$('photos').innerHTML=photos.map((p,i)=>p
   ?`<div class="tile has"><img src="${p.src}"><i onclick="photos[${i}]=null;buildTiles()">✕</i></div>`
-  :`<div class="tile"><span>Foto ${i+1}</span><div class="pk"><label class="pb" onclick="stopCam()">Kamera<input type="file" accept="image/*" capture="environment" onchange="pick(${i},this)"></label><label class="pb">Galeri<input type="file" accept="image/*" multiple onchange="pick(${i},this)"></label></div></div>`).join('')}
+  :`<label class="tile" onclick="stopCam()"><input type="file" accept="image/*" multiple onchange="pick(${i},this)"><span class="cam">${CAM}</span><b>Foto ${i+1}</b><small>Ketuk untuk ambil foto</small></label>`).join('')}
 function proc(f){return new Promise(ok=>{const img=new Image();img.onload=()=>{
   const k=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const u=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(img.src);ok({src:u,b64:u.split(',')[1]})};
   img.onerror=()=>ok(null);img.src=URL.createObjectURL(f)})}
-/* kamera: 1 foto. galeri: boleh pilih beberapa sekaligus, otomatis mengisi slot kosong berikutnya (maks 4) */
 async function pick(i,el){
   const fs=[...el.files];el.value='';if(!fs.length)return;
   const slots=[i,...photos.map((_,k)=>k).filter(k=>k!==i&&!photos[k])];
@@ -433,7 +450,7 @@ async function pump(force){
       while(true){
         try{await api('save',{d:j.d});QUEUE=QUEUE.filter(x=>x!==j);QDB.del(j.id);load(true);break}
         catch(e){j.tries=(j.tries||0)+1;
-          if(j.tries>=3){j.fail=true;toast('Gagal mengirim '+j.d.invoice+': '+e.message,1);break}
+          if(j.tries>=3){j.fail=true;toast('Gagal mengirim '+(j.d.invoice||j.d.resi)+': '+e.message,1);break}
           await new Promise(r=>setTimeout(r,1500*j.tries))}
       }
     }
@@ -445,12 +462,13 @@ QDB.open().then(()=>QDB.all()).then(a=>{if(a.length){QUEUE=a.sort((x,y)=>x.id<y.
 async function save(){
   const v=i=>$(i).value.trim(),n=wib();
   const d={tanggal:dmy(n.d),jam:n.t,nip:v('nip'),nama:v('nama'),invoice:v('inv'),resi:v('resi'),pengiriman:v('kirim'),koli:+v('koli'),photos:photos.filter(Boolean).map(p=>p.b64)};
-  const need={nip:'NIP',nama:'Nama PIC',invoice:'No Invoice',resi:'No Resi',pengiriman:'Pengiriman'};
+  /* semua wajib diisi, kecuali No Invoice */
+  const need={nip:'NIP',nama:'Nama PIC',resi:'No Resi',pengiriman:'Pengiriman'};
   for(const k in need)if(!d[k])return toast('Isi '+need[k]+' dulu.',1);
   if(!(d.koli>=1))return toast('Jumlah koli minimal 1.',1);
   if(!d.photos.length)return toast('Lampirkan minimal 1 foto packing.',1);
-  const dup=DATA.find(r=>r.invoice===d.invoice||r.resi===d.resi)||(QUEUE.find(j=>j.d.invoice===d.invoice||j.d.resi===d.resi)||{}).d;
-  if(dup&&!confirm((dup.invoice===d.invoice?'Invoice':'Resi')+' ini sudah tercatat'+(dup.tanggal?' pada '+dup.tanggal+' '+dup.jam:'')+' (PIC '+dup.nama+'). Tetap simpan?'))return;
+  const dup=DATA.find(r=>(d.invoice&&r.invoice===d.invoice)||r.resi===d.resi)||(QUEUE.find(j=>(d.invoice&&j.d.invoice===d.invoice)||j.d.resi===d.resi)||{}).d;
+  if(dup&&!confirm((d.invoice&&dup.invoice===d.invoice?'Invoice':'Resi')+' ini sudah tercatat'+(dup.tanggal?' pada '+dup.tanggal+' '+dup.jam:'')+' (PIC '+dup.nama+'). Tetap simpan?'))return;
   const j={id:Date.now()+'_'+Math.random().toString(36).slice(2,7),d};d.cid=j.id;
   QUEUE.push(j);await QDB.put(j);
   try{localStorage.setItem('pic',JSON.stringify({nip:d.nip,nama:d.nama}))}catch(e){}
@@ -469,15 +487,16 @@ function render(){
   $('s1').textContent=tdy.length;$('s2').textContent=tdy.reduce((a,r)=>a+(+r.koli||0),0);$('s3').textContent=DATA.length;
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];$('s4').textContent=top?top[0]+' ('+top[1]+' paket)':'-';
   const f=DATA.filter(r=>(!q||[r.invoice,r.resi,r.nama,r.nip].join(' ').toLowerCase().includes(q))&&(!fd||r.tanggal===fd)&&(!fk||r.pengiriman===fk));
-  const pend=QUEUE.map(j=>`<div class="it pend"><div class="top"><b>${esc(j.d.invoice)}</b><span class="tag">${j.fail?'Gagal':'Mengirim…'}</span></div><div class="mu">Resi ${esc(j.d.resi)}</div><div class="mu">${esc(j.d.nama)}, ${esc(j.d.pengiriman)}</div><div class="mu">${esc(j.d.koli)} koli, ${j.d.photos.length} foto</div></div>`).join('');
-  $('rows').innerHTML=pend+f.slice(0,lim).map(r=>`<div class="it" onclick="openM(${r.row})"><div class="top"><b>${esc(r.invoice)}</b><span class="tag">${esc(r.pengiriman)}</span></div><div class="mu">Resi ${esc(r.resi)}</div><div class="mu">${esc(r.nama)}, ${esc(r.tanggal)} ${esc(r.jam)}</div><div class="mu">${esc(r.koli)} koli, ${r.foto.length} foto</div></div>`).join('');
+  const sub=x=>x.invoice?'Resi '+esc(x.resi):'Tanpa invoice';
+  const pend=QUEUE.map(j=>`<div class="it pend"><div class="top"><b>${esc(j.d.invoice||j.d.resi)}</b><span class="tag">${j.fail?'Gagal':'Mengirim…'}</span></div><div class="mu">${sub(j.d)}</div><div class="mu">${esc(j.d.nama)}, ${esc(j.d.pengiriman)}</div><div class="mu">${esc(j.d.koli)} koli, ${j.d.photos.length} foto</div></div>`).join('');
+  $('rows').innerHTML=pend+f.slice(0,lim).map(r=>`<div class="it" onclick="openM(${r.row})"><div class="top"><b>${esc(r.invoice||r.resi)}</b><span class="tag">${esc(r.pengiriman)}</span></div><div class="mu">${sub(r)}</div><div class="mu">${esc(r.nama)}, ${esc(r.tanggal)} ${esc(r.jam)}</div><div class="mu">${esc(r.koli)} koli, ${r.foto.length} foto</div></div>`).join('');
   $('empty').style.display=(f.length||QUEUE.length)?'none':'block';$('more').style.display=f.length>lim?'block':'none';
 }
 ['q','fd','fk'].forEach(i=>$(i).addEventListener('input',()=>{lim=30;render()}));
 setInterval(()=>{if($('mon').classList.contains('on')&&!$('md').classList.contains('on'))load(true)},45000);
 
 function openM(row){const r=DATA.find(x=>x.row===row);if(!r)return;
-  $('bx').innerHTML=`<h2>${esc(r.invoice)}</h2><dl><dt>Waktu</dt><dd>${esc(r.tanggal)}, ${esc(r.jam)}</dd><dt>PIC</dt><dd>${esc(r.nama)} (${esc(r.nip)})</dd><dt>No Resi</dt><dd>${esc(r.resi)}</dd><dt>Pengiriman</dt><dd>${esc(r.pengiriman)}</dd><dt>Jumlah koli</dt><dd>${esc(r.koli)}</dd></dl>
+  $('bx').innerHTML=`<h2>${esc(r.invoice||r.resi)}</h2><dl><dt>Waktu</dt><dd>${esc(r.tanggal)}, ${esc(r.jam)}</dd><dt>PIC</dt><dd>${esc(r.nama)} (${esc(r.nip)})</dd><dt>No Invoice</dt><dd>${esc(r.invoice||'-')}</dd><dt>No Resi</dt><dd>${esc(r.resi)}</dd><dt>Pengiriman</dt><dd>${esc(r.pengiriman)}</dd><dt>Jumlah koli</dt><dd>${esc(r.koli)}</dd></dl>
   <div class="thumbs">${r.foto.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${fid(u)}&sz=w500"></a>`).join('')}</div>
   <div class="two"><button class="btn danger" onclick="del(${row})">Hapus data</button><button class="btn" onclick="closeM()">Tutup</button></div>`;
   $('md').classList.add('on')}
