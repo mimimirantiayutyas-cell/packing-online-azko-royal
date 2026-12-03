@@ -507,5 +507,168 @@ function del(row){if(!confirm('Hapus data ini dari Google Sheet? Tindakan ini ti
   api('delete',{row}).then(()=>{$('busy').classList.remove('on');closeM();toast('Data dihapus.');load(true)}).catch(e=>{$('busy').classList.remove('on');toast('Gagal menghapus: '+e.message,1)})}
 load(true);
 </script>
+  <!-- ===== TAMBAHAN: ikon kamera neon + pilihan Potret / Video / Galeri ===== -->
+<!-- Tempel blok ini TEPAT SEBELUM tulisan </body> di index.html -->
+<style>
+.cam{width:64px;height:64px;border-radius:18px;background:radial-gradient(circle at 30% 18%,#18187e,#07072f);box-shadow:inset 0 0 0 1.5px rgba(120,210,255,.35),0 4px 0 #02021c,0 12px 22px rgba(7,7,47,.45),0 0 18px rgba(34,230,255,.25)}
+.cam svg{width:52px;height:42px}
+.tile.add{cursor:pointer}
+.tile.add:active .cam{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px rgba(120,210,255,.35),0 1px 0 #02021c,0 4px 8px rgba(7,7,47,.4)}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pbadge{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(43,19,22,.75);color:#fff;border-radius:999px;padding:3px 11px;font:800 11px Manrope,sans-serif;letter-spacing:.06em}
+.mopt{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;border-radius:18px;background:linear-gradient(180deg,#fff,#fff1f2);box-shadow:0 0 0 1px var(--line),0 4px 0 #efc9ce,0 10px 16px rgba(215,26,43,.1);cursor:pointer;transition:transform .08s}
+.mopt:active{transform:translateY(3px)}
+.mopt .mi{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ff4d5a,var(--red) 50%,var(--red2));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 3px 0 var(--red3)}
+.mopt .mi svg{width:24px;height:24px}
+.mopt b{display:block;font-size:16px;color:var(--ink)}.mopt small{color:var(--mute);font-size:13px}
+.thumbs a{position:relative}.thumbs a.v{background:#2b1316}
+.thumbs a.v:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M10 8l6 4-6 4z' fill='%23d71a2b'/%3E%3C/svg%3E") center/52px no-repeat}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="nk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset=".5" stop-color="#22e6ff"/><stop offset=".5" stop-color="#ff2fd2"/></linearGradient></defs></svg>
+
+<div class="modal" id="mm" onclick="if(event.target===this)closeMedia()"><div class="box">
+  <h2 style="font-size:26px;margin-bottom:14px">Tambah foto atau video</h2>
+  <div class="mopt" onclick="mediaGo('mPh')"><span class="mi" id="mi1"></span><div><b>Potret</b><small>Ambil foto dengan kamera</small></div></div>
+  <div class="mopt" onclick="mediaGo('mVi')"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span><div><b>Rekam video</b><small>Maks. 30 detik, otomatis dipadatkan (tanpa suara)</small></div></div>
+  <div class="mopt" onclick="mediaGo('mFi')"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 9"/></svg></span><div><b>Pilih dari galeri / file</b><small>Foto atau video, boleh pilih beberapa</small></div></div>
+  <button class="btn ghost" onclick="closeMedia()" style="margin-top:4px">Batal</button>
+</div></div>
+<input type="file" id="mPh" accept="image/*" capture="environment" hidden onchange="pick(curSlot,this)">
+<input type="file" id="mVi" accept="video/*" capture="environment" hidden onchange="pick(curSlot,this)">
+<input type="file" id="mFi" accept="image/*,video/*" multiple hidden onchange="pick(curSlot,this)">
+
+<script>
+/* ---------- foto / video ---------- */
+const NEON='<svg viewBox="0 0 100 80" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="url(#nk)" stroke-width="3"><path d="M18 29H31L36 20H64L69 29H82Q87 29 87 34V63Q87 68 82 68H18Q13 68 13 63V34Q13 29 18 29Z"/><path d="M22 24H29M71 24H78"/><circle cx="50" cy="46" r="19"/></g><circle cx="50" cy="46" r="12" stroke="#22e6ff" stroke-width="3"/><path d="M8 76H92" stroke="#22e6ff" stroke-width="2.5"/></svg>';
+/* ===== pengaturan ukuran (ubah di sini bila perlu) ===== */
+const MAXT=12*1024*1024;   /* total semua foto+video per paket (setelah dipadatkan) */
+const TV=7*1024*1024;      /* target maksimal 1 video setelah dipadatkan */
+const TP=220*1024;         /* target maksimal 1 foto (±220 KB) */
+const MAXD=30;             /* durasi video maksimal (detik) */
+const PAKAI_WEBP=true;     /* WebP lebih kecil ±30% di Android; iPhone otomatis pakai JPEG */
+let curSlot=0;
+$('mi1').innerHTML=CAM;
+$('photos').previousElementSibling.textContent='Foto / Video packing';
+const isVid=f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name);
+const rb64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+const mTot=()=>photos.reduce((a,p)=>a+(p?p.b64.length*.75:0),0);
+const isVU=u=>/#video$/.test(u);
+const mCnt=(a,q)=>{const v=a.filter(x=>q?(typeof x!=='string'&&/^video\//.test(x.m)):isVU(x)).length,p=a.length-v;return p+' foto'+(v?', '+v+' video':'')};
+
+function buildTiles(){$('photos').innerHTML=photos.map((p,i)=>p
+  ?`<div class="tile has">${p.v?`<video src="${p.src}#t=0.1" muted playsinline preload="metadata"></video><span class="pbadge">VIDEO</span>`:`<img src="${p.src}">`}<i onclick="dropMedia(${i})">✕</i></div>`
+  :`<div class="tile add" role="button" tabindex="0" onclick="openMedia(${i})"><span class="cam">${NEON}</span><b>Foto ${i+1}</b><small>Potret, video, galeri</small></div>`).join('')}
+function dropMedia(i){if(photos[i]&&photos[i].v)URL.revokeObjectURL(photos[i].src);photos[i]=null;buildTiles()}
+function openMedia(i){curSlot=i;stopCam();$('mm').classList.add('on')}
+function closeMedia(){$('mm').classList.remove('on')}
+function mediaGo(id){closeMedia();$(id).click()}
+
+/* foto: maks. 1280 px, kualitas diturunkan bertahap sampai ±220 KB (tetap tajam untuk label/resi) */
+const WP=PAKAI_WEBP&&document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0;
+function proc(f){return new Promise(ok=>{const img=new Image();img.onload=()=>{
+  const k=Math.min(1,1280/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),
+    c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);
+  const m=WP?'image/webp':'image/jpeg';let q=.82,u=c.toDataURL(m,q);
+  while(u.length*.75>TP&&q>.5){q-=.06;u=c.toDataURL(m,q)}
+  URL.revokeObjectURL(img.src);ok({src:u,b64:u.split(',')[1],m})};
+  img.onerror=()=>ok(null);img.src=URL.createObjectURL(f)})}
+
+/* video: diputar di latar lalu direkam ulang di 720p dengan bitrate rendah (±1,5 Mbps). Butuh waktu sebanyak durasi video */
+const MIMES=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+const U=m=>Object.assign(new Error(m),{u:1});
+async function packVideo(f){
+  const small=f.size<=TV;
+  const mime=(window.MediaRecorder&&MIMES.find(m=>MediaRecorder.isTypeSupported(m)))||'';
+  const keep=async()=>({v:1,m:f.type||(/\.mov$/i.test(f.name)?'video/quicktime':'video/mp4'),src:URL.createObjectURL(f),b64:await rb64(f)});
+  if(!mime||!HTMLCanvasElement.prototype.captureStream){if(small)return keep();throw U('Browser ini belum bisa memadatkan video. Pakai video lebih kecil dari 7 MB.')}
+  const url=URL.createObjectURL(f),v=document.createElement('video');
+  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;
+  try{
+    await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(U('Video tidak bisa dibaca.'));setTimeout(()=>no(U('Video tidak bisa dibaca.')),10000)});
+    const dur=v.duration;
+    if(!isFinite(dur)||dur<=0){if(small)return keep();throw U('Video tidak bisa dibaca.')}
+    if(dur>MAXD)throw U('Video terlalu panjang (maks. '+MAXD+' detik).');
+    const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),w=Math.max(2,Math.round(v.videoWidth*k/2)*2),h=Math.max(2,Math.round(v.videoHeight*k/2)*2);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+    const bps=Math.round(Math.min(1500000,TV*8/dur*.85));
+    const rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:bps});
+    const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    const stopped=new Promise(ok=>rec.onstop=ok);
+    $('busyT').innerHTML='Memadatkan video…<br><b id="pg">0%</b><br><small>Jangan tutup atau pindah layar</small>';$('busy').classList.add('on');
+    x.drawImage(v,0,0,w,h);rec.start(500);
+    await v.play();
+    await new Promise(res=>{
+      let last=Date.now(),lt=-1;
+      const step=()=>{
+        if(v.ended){res();return}
+        x.drawImage(v,0,0,w,h);
+        const e=$('pg');if(e)e.textContent=Math.min(99,Math.round(v.currentTime/dur*100))+'%';
+        if(v.currentTime!==lt){lt=v.currentTime;last=Date.now()}else if(Date.now()-last>6000){res();return}
+        v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(step)};
+      v.onended=res;step()});
+    x.drawImage(v,0,0,w,h);
+    await new Promise(r=>setTimeout(r,200));
+    rec.stop();await stopped;
+    const base=mime.split(';')[0],blob=new Blob(ch,{type:base});
+    if(!blob.size)throw U('Gagal memadatkan video.');
+    if(small&&blob.size>=f.size)return keep();
+    if(blob.size>TV*1.3)throw U('Video masih terlalu besar setelah dipadatkan. Rekam lebih singkat.');
+    return{v:1,m:base,src:URL.createObjectURL(blob),b64:await rb64(blob)};
+  }finally{URL.revokeObjectURL(url);$('busy').classList.remove('on')}
+}
+
+async function pick(i,el){
+  const fs=[...el.files];el.value='';if(!fs.length)return;
+  const slots=[i,...photos.map((_,k)=>k).filter(k=>k!==i&&!photos[k])];
+  let n=0,skip='';
+  for(const f of fs){
+    if(n>=slots.length){skip='Maksimal 4 foto/video, sisanya diabaikan.';break}
+    try{
+      const it=isVid(f)?await packVideo(f):await proc(f);
+      if(!it)continue;
+      if(mTot()+it.b64.length*.75>MAXT){skip='Total ukuran paket terlalu besar (maks. ±12 MB). Kurangi video.';continue}
+      photos[slots[n++]]=it;
+    }catch(e){skip=e.u?e.message:'File tidak bisa diproses.'}
+  }
+  if(skip)toast(skip,1);buildTiles()}
+
+/* ---------- simpan (foto & video) ---------- */
+async function save(){
+  const v=i=>$(i).value.trim(),n=wib();
+  const d={tanggal:dmy(n.d),jam:n.t,nip:v('nip'),nama:v('nama'),invoice:v('inv'),resi:v('resi'),pengiriman:v('kirim'),koli:+v('koli'),photos:photos.filter(Boolean).map(p=>p.m==='image/jpeg'?p.b64:{b:p.b64,m:p.m})};
+  const need={nip:'NIP',nama:'Nama PIC',resi:'No Resi',pengiriman:'Pengiriman'};
+  for(const k in need)if(!d[k])return toast('Isi '+need[k]+' dulu.',1);
+  if(!(d.koli>=1))return toast('Jumlah koli minimal 1.',1);
+  if(!d.photos.length)return toast('Lampirkan minimal 1 foto atau video packing.',1);
+  const dup=DATA.find(r=>(d.invoice&&r.invoice===d.invoice)||r.resi===d.resi)||(QUEUE.find(j=>(d.invoice&&j.d.invoice===d.invoice)||j.d.resi===d.resi)||{}).d;
+  if(dup&&!confirm((d.invoice&&dup.invoice===d.invoice?'Invoice':'Resi')+' ini sudah tercatat'+(dup.tanggal?' pada '+dup.tanggal+' '+dup.jam:'')+' (PIC '+dup.nama+'). Tetap simpan?'))return;
+  const j={id:Date.now()+'_'+Math.random().toString(36).slice(2,7),d};d.cid=j.id;
+  QUEUE.push(j);await QDB.put(j);
+  try{localStorage.setItem('pic',JSON.stringify({nip:d.nip,nama:d.nama}))}catch(e){}
+  resetForm(false);scrollTo(0,0);toast('Tersimpan ✓ Foto/video diunggah di latar belakang.');
+  qbUpdate();pump();
+}
+
+/* ---------- monitoring: hitungan foto/video + thumbnail video ---------- */
+function render(){
+  const today=dmy(wib().d),q=$('q').value.toLowerCase(),fd=dmy($('fd').value),fk=$('fk').value;
+  const tdy=DATA.filter(r=>r.tanggal===today),cnt={};tdy.forEach(r=>cnt[r.pengiriman]=(cnt[r.pengiriman]||0)+1);
+  $('s1').textContent=tdy.length;$('s2').textContent=tdy.reduce((a,r)=>a+(+r.koli||0),0);$('s3').textContent=DATA.length;
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];$('s4').textContent=top?top[0]+' ('+top[1]+' paket)':'-';
+  const f=DATA.filter(r=>(!q||[r.invoice,r.resi,r.nama,r.nip].join(' ').toLowerCase().includes(q))&&(!fd||r.tanggal===fd)&&(!fk||r.pengiriman===fk));
+  const sub=x=>x.invoice?'Resi '+esc(x.resi):'Tanpa invoice';
+  const pend=QUEUE.map(j=>`<div class="it pend"><div class="top"><b>${esc(j.d.invoice||j.d.resi)}</b><span class="tag">${j.fail?'Gagal':'Mengirim…'}</span></div><div class="mu">${sub(j.d)}</div><div class="mu">${esc(j.d.nama)}, ${esc(j.d.pengiriman)}</div><div class="mu">${esc(j.d.koli)} koli, ${mCnt(j.d.photos,1)}</div></div>`).join('');
+  $('rows').innerHTML=pend+f.slice(0,lim).map(r=>`<div class="it" onclick="openM(${r.row})"><div class="top"><b>${esc(r.invoice||r.resi)}</b><span class="tag">${esc(r.pengiriman)}</span></div><div class="mu">${sub(r)}</div><div class="mu">${esc(r.nama)}, ${esc(r.tanggal)} ${esc(r.jam)}</div><div class="mu">${esc(r.koli)} koli, ${mCnt(r.foto)}</div></div>`).join('');
+  $('empty').style.display=(f.length||QUEUE.length)?'none':'block';$('more').style.display=f.length>lim?'block':'none';
+}
+function openM(row){const r=DATA.find(x=>x.row===row);if(!r)return;
+  $('bx').innerHTML=`<h2>${esc(r.invoice||r.resi)}</h2><dl><dt>Waktu</dt><dd>${esc(r.tanggal)}, ${esc(r.jam)}</dd><dt>PIC</dt><dd>${esc(r.nama)} (${esc(r.nip)})</dd><dt>No Invoice</dt><dd>${esc(r.invoice||'-')}</dd><dt>No Resi</dt><dd>${esc(r.resi)}</dd><dt>Pengiriman</dt><dd>${esc(r.pengiriman)}</dd><dt>Jumlah koli</dt><dd>${esc(r.koli)}</dd></dl>
+  <div class="thumbs">${r.foto.map(u=>`<a class="${isVU(u)?'v':''}" href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${fid(u)}&sz=w500" onerror="this.style.display='none'"></a>`).join('')}</div>
+  <div class="two"><button class="btn danger" onclick="del(${row})">Hapus data</button><button class="btn" onclick="closeM()">Tutup</button></div>`;
+  $('md').classList.add('on')}
+
+buildTiles();
+</script>
 </body>
 </html>
