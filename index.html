@@ -719,9 +719,23 @@ async function saveEdit(id){
     Object.assign(r,d);closeM();render();toast('Perubahan tersimpan ✓');load(true)
   }catch(e){toast('Gagal menyimpan: '+e.message,1)}
   finally{$('busy').classList.remove('on')}}
-function del(id){if(!confirm('Hapus data ini dari Google Sheet? Tindakan ini tidak bisa dibatalkan.'))return;
+function del(id){
+  $('bx').innerHTML=`<h2>Hapus data</h2>
+  <p style="color:var(--mute);margin-bottom:14px">Hanya admin yang bisa menghapus data. Masukkan NIP admin.</p>
+  <div class="f"><input id="d_nip" inputmode="numeric" autocomplete="off" enterkeyhint="go" placeholder="NIP admin"></div>
+  <div class="acts">
+    <button class="ib" aria-label="Batal" onclick="openM('${esc(id)}')">${IC.back}<span>Batal</span></button>
+    <button class="ib ib-del" aria-label="Hapus" onclick="delGo('${esc(id)}')">${IC.del}<span>Hapus</span></button>
+  </div>`;
+  const i=$('d_nip');
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();delGo(id)}});
+  setTimeout(()=>i.focus(),50)}
+function delGo(id){
+  const nip=$('d_nip').value.trim();
+  if(!nip)return toast('Isi NIP admin dulu.',1);
+  if(!confirm('Hapus data ini dari Google Sheet? Tindakan ini tidak bisa dibatalkan.'))return;
   $('busyT').textContent='Menghapus data…';$('busy').classList.add('on');
-  api('delete',{id}).then(()=>{$('busy').classList.remove('on');closeM();toast('Data dihapus.');load(true)}).catch(e=>{$('busy').classList.remove('on');toast('Gagal menghapus: '+e.message,1)})}
+  api('delete',{id,nip}).then(()=>{$('busy').classList.remove('on');closeM();toast('Data dihapus.');load(true)}).catch(e=>{$('busy').classList.remove('on');toast(e.message,1)})}
 
 /* ===== kotak masukan (khusus admin) ===== */
 let TOK=null,ADMOK='',INBOX=[],mlim=30;
