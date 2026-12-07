@@ -720,22 +720,31 @@ async function saveEdit(id){
   }catch(e){toast('Gagal menyimpan: '+e.message,1)}
   finally{$('busy').classList.remove('on')}}
 function del(id){
+  const U='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+  const L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const E='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   $('bx').innerHTML=`<h2>Hapus data</h2>
-  <p style="color:var(--mute);margin-bottom:14px">Hanya admin yang bisa menghapus data. Masukkan NIP admin.</p>
-  <div class="f"><input id="d_nip" inputmode="numeric" autocomplete="off" enterkeyhint="go" placeholder="NIP admin"></div>
+  <p style="color:var(--mute);margin-bottom:14px">Hanya admin yang bisa menghapus data. Masukkan NIP dan kata sandi admin.</p>
+  <div class="f"><div class="fi"><span class="ii">${U}</span><input id="d_nip" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="NIP admin"></div></div>
+  <div class="f"><div class="fi pw"><span class="ii">${L}</span><input id="d_pw" type="password" autocomplete="off" enterkeyhint="go" placeholder="Kata sandi"><button type="button" class="eye" onclick="deye()" aria-label="Tampilkan atau sembunyikan kata sandi">${E}</button></div></div>
+  <p id="d_err" style="color:var(--red2);font-size:13px;font-weight:700;min-height:20px;margin:-6px 0 6px"></p>
   <div class="acts">
     <button class="ib" aria-label="Batal" onclick="openM('${esc(id)}')">${IC.back}<span>Batal</span></button>
     <button class="ib ib-del" aria-label="Hapus" onclick="delGo('${esc(id)}')">${IC.del}<span>Hapus</span></button>
   </div>`;
-  const i=$('d_nip');
-  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();delGo(id)}});
-  setTimeout(()=>i.focus(),50)}
+  $('d_nip').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('d_pw').focus()}});
+  $('d_pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();delGo(id)}});
+  setTimeout(()=>$('d_nip').focus(),50)}
+function deye(){const p=$('d_pw');p.type=p.type==='password'?'text':'password'}
 function delGo(id){
-  const nip=$('d_nip').value.trim();
-  if(!nip)return toast('Isi NIP admin dulu.',1);
+  const nip=$('d_nip').value.trim(),pw=$('d_pw').value,er=$('d_err');
+  if(!nip){er.textContent='Isi NIP admin dulu.';return}
+  if(!pw){er.textContent='Isi kata sandi dulu.';return}
+  er.textContent='';
   if(!confirm('Hapus data ini dari Google Sheet? Tindakan ini tidak bisa dibatalkan.'))return;
   $('busyT').textContent='Menghapus data…';$('busy').classList.add('on');
-  api('delete',{id,nip}).then(()=>{$('busy').classList.remove('on');closeM();toast('Data dihapus.');load(true)}).catch(e=>{$('busy').classList.remove('on');toast(e.message,1)})}
+  api('delete',{id,nip,password:pw}).then(()=>{$('busy').classList.remove('on');closeM();toast('Data dihapus.');load(true)})
+   .catch(e=>{$('busy').classList.remove('on');er.textContent=e.message;$('d_pw').value=''})}
 
 /* ===== kotak masukan (khusus admin) ===== */
 let TOK=null,ADMOK='',INBOX=[],mlim=30;
