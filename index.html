@@ -157,7 +157,15 @@ select.fld:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(
 .bar2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.bar2 .s{grid-column:1/-1}
 @media(min-width:700px){main{padding-top:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+/* perbaikan tampilan */
+.acts{display:flex;justify-content:space-around;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.acts .ib{width:auto;height:auto;flex:1;border-radius:0;background:none;box-shadow:none;padding:10px 0;color:#9a8a8d}
+.acts .ib:after{display:none}
+.acts .ib svg{filter:none;width:26px;height:26px}
+.acts .ib:active{transform:none;color:var(--red)}
+.acts .ib-del,.acts .ib-ok{color:var(--red)}
+#saran::placeholder{color:transparent}
+#gate .gh p{display:none}</style>
 </head>
 <body>
 <header>
